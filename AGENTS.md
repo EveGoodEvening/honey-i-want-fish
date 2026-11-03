@@ -99,6 +99,8 @@ contract every file implements.
 
 ## Lessons
 
+- Browser security (2026-11-03): `scripts/smoke.mjs` selects installed Chrome stable with `chromiumSandbox: true`; Playwright is pinned to 1.64.1. Chrome 156.0.8078.79 ran the game as UID 999 with namespace isolation and renderer Seccomp mode 2 inside the heavy-gate scope. Use a writable non-root HOME; do not fall back to `--no-sandbox` or relax `/root` permissions to run browser tests.
+
 - Security upgrade (2026-10-23): `npm ci`, full `npm audit --audit-level=low`
   (zero vulnerabilities), production build, `core-quality-check.mjs`, and
   `world-checks.mjs` passed. Loopback production HTTP smoke fetched the index,

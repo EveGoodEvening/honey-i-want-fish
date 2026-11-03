@@ -106,7 +106,15 @@ src/ui/, src/game/   界面、HUD、关卡流程（Director）
 `*-scenario.mjs`、`render-checks.mjs`、`uiflow-guidance.mjs` 等），以及不需要浏览器的
 节奏 / 平衡 / 镜头模拟器（`scripts/enemies-sim.mjs`、`scripts/core-parry-sim.mjs`、
 `scripts/combat-camsim.mjs`、`scripts/render-whale-sim.mjs`、`scripts/world-checks.mjs`）。
-浏览器测试会启动 Chromium，具体用法见 `AGENTS.md`。
+浏览器测试固定使用 Playwright 1.64.1，默认启动已安装的正式版 Google Chrome，
+显式开启 Chromium 沙箱，不使用 Playwright 捆绑的 Chromium。Chrome 需要独立保持
+安全更新。以有可写 HOME 的非 root 用户通过共享 heavy-gate 运行；root 或不支持
+沙箱的环境会明确失败，不允许用 `--no-sandbox` 自动回退。具体参数见 `AGENTS.md`。
+
+2026-11-03 浏览器安全验证：非 root Chrome 156.0.8078.79 的 namespace 与 Seccomp
+沙箱均已启用，实际游戏 smoke 成功，页面／控制台／模块错误均为空。正式版 Chrome
+会请求站点图标，因此同时补齐 `public/favicon.svg`，未过滤或忽略 smoke 错误。
+
 
 ## 第三方许可
 

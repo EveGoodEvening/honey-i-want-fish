@@ -356,6 +356,8 @@ if (!opts.dist) await server.listen();
 // 7.7 GB, taking the whole machine's memory down with it. Without a session
 // bus it stays in the caller's cgroup; browserCgroupCheck() enforces that.
 const browser = await chromium.launch({
+  channel: 'chrome',
+  chromiumSandbox: true,
   headless: true,
   args: [...backend.args, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
   env: { ...process.env, ...backend.env, DBUS_SESSION_BUS_ADDRESS: 'disabled:' },
