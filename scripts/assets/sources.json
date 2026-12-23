@@ -1,0 +1,191 @@
+{
+ "redseabream": {
+  "uid": "7b27c8bfd19449eb83d35b497f02bf2d",
+  "name": "マダイ Red Seabream, Pagrus major",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/7b27c8bfd19449eb83d35b497f02bf2d"
+ },
+ "crimsonbream": {
+  "uid": "592532a2390d48bfb6b4cd2f30f75aca",
+  "name": "チダイ Crimson Sea Bream, Evynnis tumifrons",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/592532a2390d48bfb6b4cd2f30f75aca"
+ },
+ "sevenband": {
+  "uid": "edd5fda5a44c4acdbae1f1241b80dcc9",
+  "name": "マハタ Sevenband Grouper, E. septemfasciatus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/edd5fda5a44c4acdbae1f1241b80dcc9"
+ },
+ "hkgrouper": {
+  "uid": "4ddbc1a350904a8e9ea2f4985e55edee",
+  "name": "キジハタ Hong Kong Grouper, Epinephelus akaara",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/4ddbc1a350904a8e9ea2f4985e55edee"
+ },
+ "redgrouper": {
+  "uid": "afefbdad11ae4f5da06c6943f7bbf573",
+  "name": "アカハタ Blacktip Grouper, Epinephelus fasciatus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/afefbdad11ae4f5da06c6943f7bbf573"
+ },
+ "bluefin": {
+  "uid": "88d6e843abfb44d086341323e99b83ac",
+  "name": "クロマグロ Pacific Bluefin Tuna, Thunnus orientalis",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/88d6e843abfb44d086341323e99b83ac"
+ },
+ "amberjack": {
+  "uid": "4930b725eb534aa88a79a1b46c111021",
+  "name": "ヒラマサ Yellowtail Amberjack, Seriola aureovittata",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/4930b725eb534aa88a79a1b46c111021"
+ },
+ "knifejaw": {
+  "uid": "ba36863e2c8a4f4fb21f31be423f28aa",
+  "name": "イシダイ Barred Knifejaw, Oplegnathus fasciatus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/ba36863e2c8a4f4fb21f31be423f28aa"
+ },
+ "mackerel": {
+  "uid": "14c4b738e74340e395dbf6296a836090",
+  "name": "マサバ Chub Mackerel, Scomber japonicus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/14c4b738e74340e395dbf6296a836090"
+ },
+ "sardine": {
+  "uid": "3ca7caa7f6e14bbb8c5e17381d5d8c39",
+  "name": "マイワシ Spotline Sardine, Sardinops melanostictus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/3ca7caa7f6e14bbb8c5e17381d5d8c39"
+ },
+ "squid": {
+  "uid": "8457fc5fb9bc4db8a00fdec43a3f4456",
+  "name": "アオリイカ Bigfin Reef Squid, Sepioteuthis lessoniana",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/8457fc5fb9bc4db8a00fdec43a3f4456"
+ },
+ "lobster": {
+  "uid": "29a12f949a53493698568cd76baea8cc",
+  "name": "イセエビ ♀ Japanese Spiny Lobster, P. japonicus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/29a12f949a53493698568cd76baea8cc"
+ },
+ "moray": {
+  "uid": "f7b2e7e06e454392bf7d7ab739658d57",
+  "name": "ウツボ Brutal Moray, Gymnothorax kidako",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/f7b2e7e06e454392bf7d7ab739658d57"
+ },
+ "lionfish": {
+  "uid": "701f33ba0db84058900232bf7ee91fec",
+  "name": "ミノカサゴ Luna Lionfish, Pterois lunulata",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/701f33ba0db84058900232bf7ee91fec"
+ },
+ "parrot": {
+  "uid": "9026105871bd49069936b6ac569e5c85",
+  "name": "ナンヨウブダイ Steephead Parrots, Chlorurus microrhinos",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/9026105871bd49069936b6ac569e5c85"
+ },
+ "eagleray": {
+  "uid": "9c71e0342a454334b6dce9e33ed1e31b",
+  "name": "トビエイ Japanese Eagle Ray, Myliobatis tobijei",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/9c71e0342a454334b6dce9e33ed1e31b"
+ },
+ "wrasse": {
+  "uid": "e664129f00664e65bf4734e9ad461c80",
+  "name": "キュウセン ベラ ♀ Wrasse, Parajulis poecilopterus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/e664129f00664e65bf4734e9ad461c80"
+ },
+ "trevally": {
+  "uid": "e2f17dae7d524e05be9d82bd877bfced",
+  "name": "ギンガメアジ Bigeye Trevally, Caranx sexfasciatus",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/e2f17dae7d524e05be9d82bd877bfced"
+ },
+ "barracuda": {
+  "uid": "8771a3aa9d1a40a19e31a45da2b4e2ef",
+  "name": "アカカマス Red Barracuda, Sphyraena pinguis",
+  "author": "ffish.asia / floraZia.com",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/8771a3aa9d1a40a19e31a45da2b4e2ef"
+ },
+ "turtle": {
+  "uid": "79d10dc4aa45412ca40f7cf6f099230c",
+  "name": "Model 46A - Green sea turtle with shark bite",
+  "author": "DigitalLife3D",
+  "licence": "by-nc",
+  "url": "https://sketchfab.com/3d-models/79d10dc4aa45412ca40f7cf6f099230c"
+ },
+ "manta": {
+  "uid": "7dfe925693d24f7395ea8166c3de042c",
+  "name": "Model 84A - Manta Ray Feeding",
+  "author": "DigitalLife3D",
+  "licence": "by-nc",
+  "url": "https://sketchfab.com/3d-models/7dfe925693d24f7395ea8166c3de042c"
+ },
+ "rightwhale": {
+  "uid": "3bddfdfafc6c43758df9b94bc9e0fe9e",
+  "name": "Model 55A - Southern Right Whale",
+  "author": "DigitalLife3D",
+  "licence": "by-nc",
+  "url": "https://sketchfab.com/3d-models/3bddfdfafc6c43758df9b94bc9e0fe9e"
+ },
+ "pavona": {
+  "uid": "56651863b1a34eaa9f9255716ca7a2df",
+  "name": "Pavona Coral",
+  "author": "CaptainObvious",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/56651863b1a34eaa9f9255716ca7a2df"
+ },
+ "deepcoral": {
+  "uid": "344a3591be974ba8a089f3c443ffdf8a",
+  "name": "Deep-sea corals",
+  "author": "MBARI",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/344a3591be974ba8a089f3c443ffdf8a"
+ },
+ "helicopter": {
+  "uid": "293277dd22814a5e95837d1299341e5e",
+  "name": "Helicopter Wreck",
+  "author": "divertom80",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/293277dd22814a5e95837d1299341e5e"
+ },
+ "boat": {
+  "uid": "2f894eb760ca49eca14c38c2d49058a1",
+  "name": "Fishing boat",
+  "author": "Aurélien Duval",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/2f894eb760ca49eca14c38c2d49058a1"
+ },
+ "arms": {
+  "uid": "9452ce4cddde4110a4fd73e555a8e412",
+  "name": "Fps arms",
+  "author": "DJMaesen",
+  "licence": "by",
+  "url": "https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412"
+ }
+}

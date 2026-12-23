@@ -3,3 +3,4 @@ dist/
 .smoke/
 *.log
 .DS_Store
+.assets-raw/

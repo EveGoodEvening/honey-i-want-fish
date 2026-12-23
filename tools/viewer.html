@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf8" />
+<!-- Dev-only contact sheet: /tools/viewer.html?l=fish/bluefin,fish/squid&c=4&yaw=90&pitch=12&jaw=1&lod=0 -->
+<style>body{margin:0;background:#456;overflow:hidden}span{position:absolute;color:#fff;font:12px monospace;text-shadow:0 0 3px #000}</style>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search);
+const num = (k, d) => +(q.get(k) ?? d);
+const L = q.get('l').split(','), C = num('c', 6), yaw = num('yaw', 90) * Math.PI / 180, pit = num('pitch', 12) * Math.PI / 180, jaw = num('jaw', 0);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement); r.setScissorTest(true);
+const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+const W = innerWidth / C, H = innerHeight / Math.ceil(L.length / C);
+await Promise.all(L.map(async (p, i) => {
+  let g; try { g = await ld.loadAsync('/assets/' + p + '.glb'); } catch (e) { console.error(p, e.message); return; }
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x35505c); s.add(new THREE.HemisphereLight(0xcfe8ff, 0x445544, 2.2));
+  const d = new THREE.DirectionalLight(0xfff4e0, 3.4); d.position.set(3, 5, 4); s.add(d);
+  const ch = g.scene.getObjectByName('lod' + num('lod', 0)) ?? g.scene; s.add(ch);
+  let t = 0;
+  ch.traverse((o) => { if (!o.geometry) return; t += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; const a = o.geometry.getAttribute('_jaw'); if (jaw && a) { const P = o.geometry.attributes.position, n = new Float32Array(P.count * 3); for (let k = 0; k < P.count; k++) { n[k * 3] = P.getX(k) + a.getX(k) * jaw; n[k * 3 + 1] = P.getY(k) + a.getY(k) * jaw; n[k * 3 + 2] = P.getZ(k) + a.getZ(k) * jaw; } o.geometry.setAttribute('position', new THREE.BufferAttribute(n, 3)); } });
+  const b = new THREE.Box3().setFromObject(ch), c = b.getCenter(new THREE.Vector3()), R = b.getSize(new THREE.Vector3()).length() / 2;
+  const cam = new THREE.PerspectiveCamera(28, W / H, 0.001, 1e4);
+  cam.position.copy(c).add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)).multiplyScalar(R * num('d', 3.4))); cam.lookAt(c);
+  const x = i % C, y = (i / C) | 0; r.setViewport(x * W, innerHeight - (y + 1) * H, W, H); r.setScissor(x * W, innerHeight - (y + 1) * H, W, H); r.render(s, cam);
+  const e = document.createElement('span'); e.style.left = x * W + 4 + 'px'; e.style.top = y * H + 3 + 'px';
+  e.textContent = p + ' ' + t + 't ' + b.getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(2)).join('x'); document.body.append(e);
+}));
+window.__ready = true;
+</script>

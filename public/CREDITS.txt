@@ -1,0 +1,84 @@
+《老公，我想吃鱼了》素材致谢
+
+三维模型（Sketchfab，经 Objaverse 数据集获取；已重新减面、展 UV、烘焙贴图，部分裁切或改色）
+每个模型的许可写在名称后面：
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  CC BY-NC 4.0（仅限非商业使用）https://creativecommons.org/licenses/by-nc/4.0/
+  CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+以上作者没有参与制作本游戏，也不代表认可本游戏。
+
+Aurélien Duval
+  Fishing boat（CC BY 4.0）
+  https://sketchfab.com/3d-models/2f894eb760ca49eca14c38c2d49058a1
+
+CaptainObvious
+  Pavona Coral（CC BY 4.0）
+  https://sketchfab.com/3d-models/56651863b1a34eaa9f9255716ca7a2df
+
+DigitalLife3D
+  Model 46A - Green sea turtle with shark bite（CC BY-NC 4.0，仅限非商业使用）
+  https://sketchfab.com/3d-models/79d10dc4aa45412ca40f7cf6f099230c
+  Model 84A - Manta Ray Feeding（CC BY-NC 4.0，仅限非商业使用）
+  https://sketchfab.com/3d-models/7dfe925693d24f7395ea8166c3de042c
+  Model 55A - Southern Right Whale（CC BY-NC 4.0，仅限非商业使用）
+  https://sketchfab.com/3d-models/3bddfdfafc6c43758df9b94bc9e0fe9e
+
+divertom80
+  Helicopter Wreck（CC BY 4.0）
+  https://sketchfab.com/3d-models/293277dd22814a5e95837d1299341e5e
+
+DJMaesen
+  Fps arms（CC BY 4.0）
+  https://sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412
+  游戏里潜水手套的手形由这个模型改造：重塑体积、绑骨骼，手套纹样、潜水服袖子和腕表为自制
+
+ffish.asia / floraZia.com
+  マダイ Red Seabream, Pagrus major（CC BY 4.0）
+  https://sketchfab.com/3d-models/7b27c8bfd19449eb83d35b497f02bf2d
+  游戏里的清蒸真鲷也由这个模型改造：切出刀口、变形、重画熟鱼的皮肤
+  チダイ Crimson Sea Bream, Evynnis tumifrons（CC BY 4.0）
+  https://sketchfab.com/3d-models/592532a2390d48bfb6b4cd2f30f75aca
+  マハタ Sevenband Grouper, E. septemfasciatus（CC BY 4.0）
+  https://sketchfab.com/3d-models/edd5fda5a44c4acdbae1f1241b80dcc9
+  游戏里的红烧石斑也由这个模型改造：切出刀口、变形、重画熟鱼的皮肤
+  キジハタ Hong Kong Grouper, Epinephelus akaara（CC BY 4.0）
+  https://sketchfab.com/3d-models/4ddbc1a350904a8e9ea2f4985e55edee
+  アカハタ Blacktip Grouper, Epinephelus fasciatus（CC BY 4.0）
+  https://sketchfab.com/3d-models/afefbdad11ae4f5da06c6943f7bbf573
+  クロマグロ Pacific Bluefin Tuna, Thunnus orientalis（CC BY 4.0）
+  https://sketchfab.com/3d-models/88d6e843abfb44d086341323e99b83ac
+  ヒラマサ Yellowtail Amberjack, Seriola aureovittata（CC BY 4.0）
+  https://sketchfab.com/3d-models/4930b725eb534aa88a79a1b46c111021
+  イシダイ Barred Knifejaw, Oplegnathus fasciatus（CC BY 4.0）
+  https://sketchfab.com/3d-models/ba36863e2c8a4f4fb21f31be423f28aa
+  マサバ Chub Mackerel, Scomber japonicus（CC BY 4.0）
+  https://sketchfab.com/3d-models/14c4b738e74340e395dbf6296a836090
+  マイワシ Spotline Sardine, Sardinops melanostictus（CC BY 4.0）
+  https://sketchfab.com/3d-models/3ca7caa7f6e14bbb8c5e17381d5d8c39
+  アオリイカ Bigfin Reef Squid, Sepioteuthis lessoniana（CC BY 4.0）
+  https://sketchfab.com/3d-models/8457fc5fb9bc4db8a00fdec43a3f4456
+  イセエビ ♀ Japanese Spiny Lobster, P. japonicus（CC BY 4.0）
+  https://sketchfab.com/3d-models/29a12f949a53493698568cd76baea8cc
+  ウツボ Brutal Moray, Gymnothorax kidako（CC BY 4.0）
+  https://sketchfab.com/3d-models/f7b2e7e06e454392bf7d7ab739658d57
+  ミノカサゴ Luna Lionfish, Pterois lunulata（CC BY 4.0）
+  https://sketchfab.com/3d-models/701f33ba0db84058900232bf7ee91fec
+  ナンヨウブダイ Steephead Parrots, Chlorurus microrhinos（CC BY 4.0）
+  https://sketchfab.com/3d-models/9026105871bd49069936b6ac569e5c85
+  トビエイ Japanese Eagle Ray, Myliobatis tobijei（CC BY 4.0）
+  https://sketchfab.com/3d-models/9c71e0342a454334b6dce9e33ed1e31b
+  キュウセン ベラ ♀ Wrasse, Parajulis poecilopterus（CC BY 4.0）
+  https://sketchfab.com/3d-models/e664129f00664e65bf4734e9ad461c80
+  ギンガメアジ Bigeye Trevally, Caranx sexfasciatus（CC BY 4.0）
+  https://sketchfab.com/3d-models/e2f17dae7d524e05be9d82bd877bfced
+  アカカマス Red Barracuda, Sphyraena pinguis（CC BY 4.0）
+  https://sketchfab.com/3d-models/8771a3aa9d1a40a19e31a45da2b4e2ef
+
+MBARI
+  Deep-sea corals（CC BY 4.0）
+  https://sketchfab.com/3d-models/344a3591be974ba8a089f3c443ffdf8a
+
+岩石、道具、地表贴图与天空：Poly Haven（CC0 1.0）https://polyhaven.com
+
+声音全部由程序实时合成。

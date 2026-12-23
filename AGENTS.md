@@ -1,423 +1,207 @@
 # AGENTS.md
 
-3D underwater action game 「老公，我想吃鱼了」 — three.js + Vite, plain ES modules
-(no TypeScript, no framework). Read `docs/DESIGN.md` first: it is the module
-contract every file implements.
+First-person spearfishing + cooking game 「老公，我想吃鱼了」 — three.js + Vite, plain ES modules (no TypeScript, no
+framework). Read `docs/DESIGN.md` first: it is the module contract. v2 (2026-12) replaced the older third-person shark
+fighter completely; that code and its scenarios are only in git history.
 
 ## Commands
 
-- `npm run dev` — dev server on 127.0.0.1
-- `npm run build` — production build to `dist/`
-- Headless smoke test / screenshots (launches Chromium — always through the gate,
-  in the background):
-  `~/.claude/bin/heavy-gate -n 1 -l smoke -- node scripts/smoke.mjs --params 'autostart&fixeddt&god' --wait 6000 --shots 2 --out <dir>`
-  See the header of `scripts/smoke.mjs` for `--eval` / `--scenario` / `--dist` options.
-  The JSON summary lists console errors, `game._moduleErrors`, player/enemy state.
-- Per-module scenarios (run with `--shots 0 --scenario <file>`): `scripts/world-scenario.mjs`,
-  `scripts/render-scenario.mjs`, `scripts/player-scenario.mjs`, `scripts/enemies-scenario.mjs`,
-  `scripts/enemies-ai-scenario.mjs`, `scripts/enemies-live-scenario.mjs`,
-  `scripts/combat-scenario.mjs` (logs pass/fail per combat check), `scripts/audio-scenario.mjs`
-  (offline-renders every sound and asserts levels), `scripts/uiflow-scenario.mjs`,
-  `scripts/uiflow-flowtest.mjs` (end-to-end flow assertions), `scripts/core-scenario.mjs`
-  (input incl. menu-click leaks and intro click-skip / pause-inside-a-frame / quality
-  precedence / boot splash + long-task checks; navigates itself; accepts `&quality=` in
-  `--params`), `scripts/world-rt-check.mjs` (world into a linear float target).
-- Stepped scenarios — `npx vite build` first, then (through the gate, in the background)
-  `node scripts/smoke.mjs --dist --step --params 'autostart&fixeddt&god&quality=high' --wait 300
-  --shots 0 --scenario <file> --out <dir>` (each header has its exact command); results are
-  `log` lines in the JSON summary:
-  `scripts/core-parry-spam.mjs` (parry-spam bots vs an idle player, seeded per run;
-  `PARRY_SEEDS` / `PARRY_BOTS` / `PARRY_CD=a,b` compare cooldowns; see header),
-  `scripts/player-parry-scenario.mjs` (guard, on-cue parries, panic press then on-cue press,
-  whiff costs + retry, parry out of a charge / wind-up (`cancel`), light and heavy ripostes,
-  spam; `PARRY_CD=a,b` runs the early-press sets per cooldown, `SEEDS=`, `SKIP=`),
-  `scripts/enemies-pressure-scenario.mjs` (pacing / pressure / boss set pieces),
-  `scripts/enemies-strike-scenario.mjs` (close-range bites: no contact before the telegraph
-  end, strike cue ≥ 0.22 s (SharkAI `STRIKE_LEAD`) before contact, on-cue parries),
-  `scripts/render-checks.mjs` (render pass/fail: boot warm-up, god rays, fish-school cut, dodge
-  blur, look-up exposure, and `revealWave0` / `revealCold`: two production pages on the
-  *real* rAF loop — no long task > 100 ms and < 5 ms of synchronous GL queries at the
-  great white's / a cold megalodon's reveal, title / card holds ≤ 1.1 s; 1–2 min each on
-  lavapipe, `RENDER_CHECKS_SKIP=reveal` skips them; check `uptime` before trusting a
-  `bootWarmup` failure),
-  `scripts/uiflow-guidance.mjs` (no autostart: `--params 'fixeddt&god&stats&quality=high'`;
-  first-time guidance and HUD layout — strike hint on the first two wave-0 cues, tips,
-  QTE text, controls panel, intro phone, card / HUD vs the letterbox, centre-word overlap;
-  prints `GUIDANCE OK`).
-- `node scripts/enemies-sim.mjs [check …] [--runs N] [--quality high|low]` — no browser, no
-  gate: the real Player / EnemyManager / CombatSystem / CameraRig on a stub game, ≈20× faster
-  than a stepped browser run (pacing checks: `boss-p1`, `gw-idle`, `tiger-idle`, `chase-N`, …,
-  `gw-cadence` (wave-0 attacks/min under the great white's murk swings, ≥ 4.3), `boss-snap`
-  (the side-snap's `ai.snapping` / cue point), and the strike-cue fairness checks
-  `strike-close` / `strike-natural`, `late` = a cue lead under 0.22 s; `STRIKE_KIND=ram` for
-  rams; list in its header).
-  Good for sweeps over many seeds; the browser scenarios stay the acceptance reference. `node scripts/core-parry-sim.mjs [spam] [cue] [--seeds N] [--cd a,b]
-  [--variants file.json]` is the same stub game running the parry-spam bots and the
-  early-press cue trials, with cooldown / fatigue / retry variants patched onto the player
-  (`{"retry": false}` = no round-3 retry after a lone whiff).
-- More no-browser, no-gate checks (Node, real modules on stubs, seeded):
-  `node scripts/combat-camsim.mjs [whip|dying|bosscue|bossboom|victory|victorywall|breather …] [--seeds N]`
-  (CameraRig + cinematics on the enemies-sim stub at 1280×720: lock whip-pans, the dying
-  beat, boss jaw framing at close cues, the boom near the seabed under the boss, the victory
-  shot from a chase-bot kill — `victorywall` moves that kill under the reef wall — with its
-  composition (corpse bbox / x / broadside / look-up, 老公's height, sight lines through
-  rock), the breather levelling; `## <check> {…, pass}` lines; a fresh stub game per check,
-  every species built before the seeded runs, so a check reads the same alone or after others),
-  `node scripts/render-whale-sim.mjs [poses=400] [--rmax 50] [--diag]` (share of the boss
-  breather the whale pass spends on screen for random follow-camera poses; exits 1 under
-  60 %), `node scripts/world-checks.mjs` (the real Environment per quality: every reef-wall
-  strip whose shadow comes within 50 m casts, the warm-up frame draws the whole wreck,
-  grass min-width attribute, kelp / grass near fade patched in, scenery triangle totals;
-  exits 1 on a failure),
-  `node scripts/player-headview.mjs [out.png] [--q high] [--views 0,1,2,3,4]`
-  (software-rasterised preview of 老公's head with its textures plus a clay row, and its
-  build times — iterate on the sculpt in seconds, then judge in game through the gate),
-  `node scripts/enemies-sharkview.mjs [out.png] [--species megalodon,greatWhite] [--views
-  0,1,2,3,4,5,6] [--fov 55] [--clay]` (the same for the sharks: rest-pose body, fins, teeth
-  and painted skin under a rough underwater light — head-on, 3/4, from below, pectoral,
-  side, head profile; one row per species).
-- `node scripts/core-quality-check.mjs` — no browser: GPU-string → quality mapping and
-  URL > saved > debug > detected precedence.
-- GPU-synced perf (through the gate): `node scripts/smoke.mjs --dist --perf --perf-q high,medium,low
-  --params 'autostart&fixeddt&god' --shots 0` → `perf` in the JSON plus one
-  `perf <q>: synced p50 … · frozen p50 …` line per quality on stderr. Compare presets on
-  `perf[].frozen` (deterministic view); the fight numbers depend on spawns / AI. Scenarios
-  also get a `perf` helper (`perf.frames(n, 'fight')`, `perf.passes(n)`, `perf.info()`,
-  `perf.sync()`, `perf.frozen(n)`).
+- `npm run dev` / `npm run build` / `npm run preview` — all bind 127.0.0.1.
+- `node scripts/sim.mjs [day …] --runs N --limit s [--gear 0..3] [--skill 0..1] [--verbose]` — no browser, no gate: the real
+  Game / Fish / Predators / Gun / Diver on stub graphics with a bot diver. `OK` = every run came home with the order.
+  The bot knows where every fish is, so its times are a floor, not a player's time. Day 6 needs `--limit 400` (≈ 60 s wall).
+  Run days in parallel processes, two or three at a time.
+- `node scripts/sim.mjs --rules` — targeted regressions for gameplay bugs already fixed once; ends in `RULES OK` (≈ 15 s).
+- `node scripts/audio-check.mjs [--seconds N]` — audio engine on a mocked WebAudio graph; prints `AUDIO OK`.
+- Browser (always through the gate, in the background):
+  `~/.claude/bin/heavy-gate -n 1 -l shot -- node scripts/shot.mjs [--dist] --params 'manual&god&quality=medium' --out .smoke [--scenario file.mjs]`
+  — prints JSON with console errors; `manual` stops the loop so `step(n, dt, render)` drives it.
+- Whole-flow check on the real loop with real keys (after `npm run build`):
+  `… -l flow -- node scripts/shot.mjs --dist --params 'quality=low&god' --size 960x540 --out .smoke --scenario scripts/flow.mjs` — ends in `FLOW OK`.
+- URL flags: `quality`, `manual`, `god`, `freemouse` (no pointer lock), `weather=<name>`.
+- Assets: `npm run assets:fetch` (raw files into the git-ignored `.assets-raw/`), then `npm run assets:build`.
 
 ## Conventions
 
-- Each subsystem is one class constructed as `new X(game)` with `update(dt)`;
-  cross-module communication goes through `game.events` (see the events table
-  in DESIGN.md) or the documented public methods — never reach into another
-  module's private (`_`-prefixed) fields.
-- Reuse module-level temp vectors in hot paths; no allocations per frame.
-  Callers pass reused temp vectors to `vfx.spawn*`, so receivers must copy them.
-- All assets (meshes, textures, sounds) are procedural — no binary assets.
-- UI text is Chinese.
-- Commit messages must not contain Claude/AI attribution lines (a PreToolUse hook blocks such commits).
+- One class per subsystem, `new X(game)` with `update(dt)`; talk through `game.events` or public fields listed in DESIGN.md.
+- No per-frame allocations in hot paths; module-level temp vectors.
+- Third-party assets: CC0 or CC BY (no ND / SA), every one listed in `public/CREDITS.txt`. Audio stays synthesized.
+  Exception: 3 DigitalLife3D models are CC BY-NC, fine only while the game is a free web page without ads, donations or sales.
+  Add no more NC assets; `node scripts/assets/sources.mjs --commercial` lists what must be replaced before any commercial use.
+- UI text is Chinese. Commit messages must not contain Claude/AI attribution lines (a hook blocks such commits).
+- Pushing `main` deploys GitHub Pages.
 
 ## Lessons
 
-- Browser security (2026-11-03): `scripts/smoke.mjs` selects installed Chrome stable with `chromiumSandbox: true`; Playwright is pinned to 1.64.1. Chrome 156.0.8078.79 ran the game as UID 999 with namespace isolation and renderer Seccomp mode 2 inside the heavy-gate scope. Use a writable non-root HOME; do not fall back to `--no-sandbox` or relax `/root` permissions to run browser tests.
-
-- Security upgrade (2026-10-23): `npm ci`, full `npm audit --audit-level=low`
-  (zero vulnerabilities), production build, `core-quality-check.mjs`, and
-  `world-checks.mjs` passed. Loopback production HTTP smoke fetched the index,
-  built JS/CSS and third-party notices successfully; registry HTTPS verified.
-  Browser smoke was not run. Keep local/CI Node on the documented secure 24.x
+- Versions: Node 24.22.1+, `three@0.186.1`, `vite@8.4.5`, `playwright@1.64.1`.
+- Run a bot to the *end* of a mission, not just to the kill: the dead megalodon still pushed the diver and drowned every run,
+  and a spare tank at a hand-typed depth was inside the seabed. Clamp placed props to `world.height()`.
+- A state timer that starts an attack must check the attacker faces the target: a charge begun facing away ended on its first
+  frame as a "miss", so players got warnings for attacks that never came.
+- Any change to shark steering must pass both `--rules` checks: an idle diver gets bitten *and* a timed side kick dodges. Making
+  the turning "correct" once made every charge undodgeable. A charge locks its line at eta < 0.95 s.
+- Never steer by normalized lerp of directions: it stalls near 180°. Rotate by a capped angle.
+- `wreck.json` / `deep.json` are generated: never edit them. After `run.sh wreck` always run `node scripts/assets/wreck.mjs` too, or walls and plates part company; then `--rules` (routes through
+  the hull) and `sim.mjs 3 --runs 4`. Tile UVs are stored / 64: anything mapped by world position must be shifted into 0…64 m first (`to_object` asserts it).
+- Corals on thin plates (`World._garnish`): the foot of a colony shows through the ceiling below. Lift it, and grow none on a roof you can stand under.
+- `boundingSphere.center` is live: `g.translate(-c…)` moves the very vector you read. Clone it, or lod 0 lands somewhere else than lod 1 (once a black wall across the trench).
+- Scans of cliff faces are open shells. On flat ground or seen from behind and below they are black shreds; keep them against a slope.
+- Basalt columns (`deep.py pillar`): a drum may only swell *out* of its cell. Where drums of one column had different widths and no ledge between them, the slits showed bright water and read as cracks in
+  the mesh. A Voronoi cell shares its corners with its neighbours, a hexagon grid reads as a stepped skyscraper.
+- `weld()` after `quantize()` in `scripts/assets/wreck.mjs`: Blender's exporter keeps identical corners apart, welding saved 10-15 %. Rounding attributes to fewer steps saves nothing with meshopt.
+- A `THREE.LOD` measures to its centre. For something fifty metres tall that is wrong all the time; `Tall` in `deep.js` measures to the nearest point of its axis.
+- `Fish` gives eels only the first 14 `homes.moray`; the wreck's dens are therefore `unshift`ed.
+- Sim stubs must use the weather's real wave amplitude, or surface bugs only appear in the browser.
+- Objaverse licence labels are wrong for some models. Trust `asset.extras.license` inside the GLB (`sources.mjs` reads it).
+- An uploader's CC licence proves nothing if the mesh is ripped. The first megalodon (CanYuTsai on Sketchfab) matched the Battlefield 4
+  one (3750 faces / 1999 vertices, uploaded by others since 2017) and was dropped; ours is generated from
+  curves by `scripts/blender/shark_body.py`. Many free megalodons are game rips. Before adding a hand-made model, search
+  Sketchfab for older uploads with the same face and vertex count.
+- Look at a prop's *texture*, not only renders, for real brand labels: the fishing boat carried a ZODIAC life-raft sticker.
+  `erase` in the manifest paints over it. The helicopter carried a regiment's name, an emblem and a web address: `cover` does the same on a rebuilt atlas.
+- Shader snippets have licences too (Shadertoy defaults to BY-NC-SA). Write hashes and noise ourselves, or credit them in `THIRD_PARTY_NOTICES.txt`.
+- `sources.mjs` drops a credit when its manifest entry goes. Before deleting a model, check that no Blender script derives from it (`food.py`: two fish; `arms.py`).
+- When the megalodon's shape changes, re-measure `BOSS` in `Predators.js`: spears passed through the outline and the camera entered the
+  body while it shared the slimmer sharks' spheres.
+- The megalodon is deliberately our own model (it no longer derives from the CC BY great white, so that credit is gone): never import
+  or trace an uploaded one. Bugs fixed after that swap, to re-check on every new version: hit and push spheres
+  off the mesh, the jaw dragging the gills, a colour seam on the mirror line, the eye out of its socket, fins through the plate (day 6 dish).
+- Blender assets: `scripts/blender/run.sh <name>` (gated) → `.assets-raw/blender/` → `scripts/assets/pack.mjs` → `public/assets/`.
+- `arms.glb` / `speargun.glb` come from `scripts/blender/{arms,speargun}.py`, not `assets:build` (`blender: true` in the manifest skips them).
+  Keep DJMaesen's credit while the hand shape derives from it.
+- Finger axes: averaging skin around a guess drifts to the neighbouring finger and leaves fingertips weighted to the palm (spikes when
+  curled). Offset every skin point inward by a finger radius first, then average.
+- Things attached to the view must use the camera pose of *this* frame (`ViewModel.camQ`, `Gun.late`): the gun updates before the camera.
+- All five sharks are generated by `scripts/blender/{blacktip,hammerhead,greatwhite,mako,megalodon}.py` (shared
+  `shark_body.py`), not by `assets:build`; `scripts/assets/megalodon.mjs` is unused. Each export prints `RIG` and `SPHERES`: copy them to `RIGS` in `swim.js` and the sphere tables in `Predators.js`.
+- Judge a shark head-on with the mouth open: that is the frame every charge shows. Nostrils drawn as long level slits on a pale snout
+  read as sleepy smiling eyes. Keep them short, steep and low, bring the dark back down over the snout, and show the real eyes.
+- A predator mesh must have its body axis and mouth on y = 0: the bite, the parry ring and the hit spheres all use the axis. The old
+  hammerhead hung 0.1 L below it, so it bit from the diver's feet and spears passed through its head (`--rules` now checks every head).
+- Everything in the diver's hands is drawn in its own depth slice (`HELD` in `water.js`; `heldHook`, `aSwim.w` for the held fish): a new held material needs
+  `heldHook`/`onTop`, a new pass that reads depth must undo it as `viewPos` in `Post.js` does. Objects that also exist out in the world (the flying spear) need their own material without it.
+- Fish meshes are not centred on x = 0 (the bluefin's tail stem is 4 cm off). Fit hands to `outlines()` of the mesh, never to half sizes round the axis.
+- What appears only in a fight (knife, flying spear, line) must be made visible for the one frame in `Game._warm()`, or its program compiles in the fight.
+- The torch lamp sits ahead of the gun. It must draw back as a predator closes in (`Predators.close`), or the snout swims past it and
+  turns half black in the frame that matters most. Move it without lag on approach: a charge covers 0.25 m per frame.
+- glTF normal maps need `normalScale.y = -scale` in our own materials (no tangents); with `+` every bump is lit upside down.
+- Every `shark:charge` needs an end event (hit / flee / deflect), or the HUD's parry ring closes on nothing.
+- three counts *visible* lights in the program key, even at intensity 0. Toggle intensity, never `visible`, or every lit
+  material recompiles mid-dive.
+- Pointer lock is refused for ≈1.3 s after Esc. `game.waiting` freezes the dive and shows a hint until the mouse is captured;
+  after three refused clicks plain mouse movement steers.
+- Film grain scaled by `1 - luminance` must clamp luminance: HDR values turned the sun disc into white noise.
+- In three's *depth* material the `beginnormal_vertex` chunk sits inside an `#ifdef`; do not rely on variables declared there.
+- `Weather.set()` returns one shared promise per weather; await it before showing a scene, or the last mission's light leaks in.
+- glTF metalness maps on scanned animals turn them black under water: force metalness 0.
+- Look at a scan's texture for ink too: the "rosebrain" coral was a museum specimen with its catalogue number on the base. It and `brain` (a slab of
+  dead base) are replaced by the Blender kinds `dome` and `lobes`.
+- Never put code after a `//` comment on the same line when joining lines: that swallowed the helicopter's `_voxel` call and she lost all collision with every check still green. `--rules` now shoots rays at her.
+- Collision tests with a shark's centre prove nothing: 76 % of frames had its *body* through a plate. Test the segment nose → tail (`Predators._pierced`, `--rules`).
+- Open-shell scans (`rockface*`, `cliff`) only work seen from the front: from the trench they were black shreds. Along the reef edge stand whole boulders now.
+- A rigid flat mat on a boulder bridges the curve and shows its rim. Encrusting growth belongs in the rock/ground shader (`CRUST_PARS`), not in a mesh.
+- Reef thickets need reef ground under them (`World._spread` → `aReef`), or colonies read as dots on sand. Rock colliders are fitted balls (`World._fit`):
+  one ellipsoid let the eye into the stone, and hiding that with near-dither made rock see-through.
+- Extra or missing `r()` draws in `World._place` move every later rock and home: a decoration change once made day 3 twice as long. Decoration draws from `g`,
+  the wreck ring has its own seed; run `sim.mjs 3 --runs 6` after touching placement.
+- `scripts/sim.mjs` uses box geometry, so rock colliders there are not the real ones; check collider changes in the browser too.
+- Garnish on food follows a height map of the dish (`Heights` in `scripts/blender/food.py`). Open the map (min, then max filter) first, or strands
+  climb every fin that stands on edge and end up as spikes.
+- Packed GLBs are quantized: the node matrix also holds the mesh's own offset and scale. Move an instance by a delta (`v1.x += …`), never by
+  overwriting its translation, or it lands beside its place.
+- A lightmap split over several channels must use one fixed scale for all objects; normalising per object made neighbours disagree in brightness.
+- Our packed GLBs are quantised: a node's matrix also carries the offset and scale of its vertices. Move an instance by a delta, never by
+  setting its position, and scale it about an explicit pivot (the lobster halves landed beside their garlic). Normals are packed and shared: no `computeVertexNormals()` on them.
+- Blender: an open sheet whose normals look inwards renders fine but bakes grey (its AO is 0). A baked material whose name is taken is exported as `name.001`,
+  and a lookup by material name then finds nothing (white steak).
+- Injected GLSL written on one line needs `/* */`: a `//` comment swallows the closing brace.
+- A giant fish steak with closed flake rings (round the bone or round each loin) reads as timber, and so do dark lines on cream flesh.
+  Fish = open belly between two flaps, flakes folded to a V, rosy flesh with WHITE lines, white fat line, one dark skin all round.
+- Burn / wet effects that fade out with luminance never show on white food. Tint everything, then add scabs from noise in metres (`vLoc`).
+- Rings of a mesh pressed onto a cutting plane frame the cap in the colour of the outside if the end is narrower; keep the section constant and drive the colour by 3D position.
+- When another agent's half-written file breaks the page, run your screenshots from a private copy of `src public scripts` (hard-linked `node_modules`) under `.smoke/`.
+- A gated browser run may queue for many minutes. Check that its log ends with `}` before looking at images, or you judge old ones.
+- Browser runs: `scripts/browser.mjs` starts the installed Chrome stable as the unprivileged account `omp-chrome` (`HONEY_CHROME_USER`) with its own throw-away profile and attaches over CDP. Never fall back to `--no-sandbox` or relax `/root` permissions.
+- Keep local/CI Node on the documented secure 24.x
   floor, pin workflow actions to reviewed SHAs, and never push audit branches to
   `main` just to verify them: that workflow deploys GitHub Pages.
-
-- README screenshots live in `docs/screenshots/`: actual high-quality game renders,
-  1600×900 JPEGs. These are documentation-only; the procedural-assets rule applies to
-  runtime meshes, textures and sounds, not screenshots.
-- UI naming spans more than selectors: keep the `.fish` root, `fish-*` classes and
-  keyframes, SVG filter IDs / CSS URLs, reduced-motion rules and browser scenarios in
-  sync. Quality is saved under `fish.quality`; earlier preference namespaces are not imported.
-- Native CDP verification needs an existing page target before attachment. In this
-  harness, `tab.run`'s `page.evaluate` sees the DOM but not the game's main-world
-  `window.__game`; use `tab.evaluate` for game state. Resize an attached page with
-  `page.setViewport` rather than relying on `browser.open`'s viewport option.
-
-- Story labels also reach procedural assets and timing: `Wreck._makeNameDecal` paints
-  the hull registration, PlayerModel's IBL uniform name must match its injected GLSL,
-  and AudioEngine arms the intro fallback only for the husband's subtitle. A story
-  migration smoke should exercise both the normal dive cue and the missing-cue fallback.
-
 - Chromium moves itself into its own `app-org.chromium.Chromium-<pid>.scope` via the D-Bus
   session bus, escaping heavy-gate's cgroup and memory cap (one lavapipe browser was
-  OOM-killed at 7.7 GB). `scripts/smoke.mjs` launches it with
-  `DBUS_SESSION_BUS_ADDRESS=disabled:` and refuses to run if any browser process leaves the
-  gate cgroup (`summary.browserCgroups`). Any other launcher must do the same.
+  OOM-killed at 7.7 GB). `scripts/browser.mjs` launches it with
+  `DBUS_SESSION_BUS_ADDRESS=disabled:`. Any other launcher must do the same.
 - The 7.7 GB growth itself was not a game leak: headless Chromium floods a pointer-locked
   page with ~26k synthetic `pointerrawupdate`/s (browser + renderer +60–80 MB/s each, never
-  drained while a `--step` evaluate blocks the renderer). `smoke.mjs` stubs
+  drained while a `--step` evaluate blocks the renderer). `scripts/shot.mjs` stubs
   `Element.prototype.requestPointerLock` in an init script; custom launchers must too (or
   pass `?freemouse`). Repeated retries / victory loops / 5 min of play stay flat in memory.
-
-- Versions: Node.js 24.22.1 (maintained 24.x only), `three@0.186.1`,
-  `vite@8.3.5`, `playwright@1.64.1`. Browser binaries must match the installed
-  Playwright release; do not assume an older cached revision is compatible.
 - A hook-blocked Bash command runs none of its parts. Don't bundle file edits with a
   `git commit` in one command; if a commit is blocked, re-check that the edits exist.
-- Headless Chromium renders WebGL via SwiftShader (`--use-angle=swiftshader
-  --enable-unsafe-swiftshader`); use `?fixeddt` in smoke tests so simulation
-  advances deterministically even at low real fps. `game.stats.fps` reports the
-  real measured frame rate. Under `fixeddt`, game time ≠ wall time: UI input gates and
-  CSS animations run on wall time.
-- SwiftShader sometimes draws straight-edged cut-outs inside dense alpha-blended particle
-  clouds; that's a rasteriser artifact. To judge particle visuals use Mesa lavapipe:
-  Chromium flags `--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu`
-  with `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (still through heavy-gate).
-- The dev server's optimised-deps cache can reload the page mid-smoke ("504 Outdated
-  Optimize Dep") when `node_modules` is shared/symlinked across worktrees; use `--dist`
-  after `npm run build`, or wait until `__game.time.frame` advances.
 - Smoke JSON logs are prefixed by heavy-gate queue messages; parse from the first `{` line.
-  Quote `--params` with single quotes (`'autostart&fixeddt'`).
+  Quote `--params` with single quotes (`'manual&god'`).
 - Only WenQuanYi Zen Hei is installed for Chinese in headless; screenshots show sans text
   where real machines get the serif stack.
 - Never bind Ctrl to a gameplay action: Ctrl+W closes the browser tab.
 - three@0.186: `PCFSoftShadowMap` was removed (falls back to `PCFShadowMap` with a console
   warning); use `PCFShadowMap` and soften with `light.shadow.radius`.
-- The world module overrides three's fog shader chunks globally (view-dependent water colour).
-  Any custom `ShaderMaterial` with `fog: true` must include `<fog_pars_vertex>`/`<fog_vertex>`
-  with a `vec4 mvPosition` in scope, as stock three expects.
-- Underwater lighting needs a strong diffuse fill (hemisphere ≈ 9× the horizontal water colour)
-  next to the sun, or surfaces facing away from the sun render near-black.
 - With a dark impulse response, a WebAudio `ConvolverNode` with `normalize=true` boosts lows
   by ~14 dB; normalise the IR by hand to a fixed energy and high-pass the reverb input.
 - PostFX: chromatic aberration must run in display space (after tone mapping); in HDR it
-  splits bright sparkles into pure R/G/B pixels. `pulse('hit'|'heavyHit')` = player hurt;
-  `pulse('strike'|'crit')` = player landed a blow.
+  splits bright sparkles into pure R/G/B pixels.
 - CSS: a `.root h2 {margin:0}` reset beats single-class component rules; use `:where()` for resets.
-- In worktree-isolated agent sessions, complex Bash (heredocs, loops, paths outside the
-  worktree) may be refused; put helper logic in script files and run simple commands.
-  `git -C <other worktree>` is refused too, but other worktrees can be read (`diff -rq`,
-  Read). To measure the *merged* behaviour of parallel fixers before the merge (e.g. for
-  the docs), extract `git archive HEAD` into the scratchpad, copy each worktree's owned
-  files over it in module order, and symlink `node_modules`. The Node sims (`enemies-sim`,
-  `core-parry-sim`, `.smoke/*` harnesses importing `../../src`) run there unchanged.
-  `.smoke/` is git-ignored and lives only in the main checkout: to run a harness against a
-  worktree's code, copy it into that worktree's `.smoke/<dir>/` (same depth).
-- Docs written before the parallel fixers merge drift: round 3's docs derived a 0.22–0.32 s
-  cue lead from the constants; the merged enemies code measures 0.23–0.40 s (contact often
-  comes later than the forecast `eta`). Re-measure on the merged tree before
-  quoting numbers — the Node checks take seconds (`enemies-sim strike-close` ≈1.5 s,
-  `core-parry-sim spam cue --seeds 16` ≈17 s).
 - GPU timing: `gl.finish()` is NOT a sync point in Chromium (it returns at once; the
   backlog then surfaces as multi-second stalls in later `getProgramParameter` calls). Time
   GPU work with a 1×1 `readPixels` barrier from a private RGBA8 renderbuffer FBO
-  (`smoke.mjs --perf`), restoring the bindings for three.
-- `renderer.setPixelRatio()` + resize does not resize `EffectComposer`: it caches the pixel
-  ratio in its constructor and `reset()`; call `composer.setPixelRatio()` too.
-- three's `renderer.compile()/compileAsync()` key programs on the currently bound render
-  target (tone mapping / output colour space differ between canvas and RT). Warm up with
-  PostFX's scene target bound (`post.warmup(object)`), or the first real frame still compiles.
+  , restoring the bindings for three.
 - GLSL `pow(x, y)` with negative `x` is NaN (black/white specks), and MSAA can evaluate
   varyings outside the triangle, i.e. past [0, 1] — clamp before `pow`.
 - A `requestAnimationFrame` callback runs *before* that frame's paint; to let the browser
-  paint between chunks of work, queue a task from inside the rAF (`Game.init`'s `nextPaint`).
-- `game.init()` is async and `window.__game` exists before the modules do: harnesses must
-  wait for `__game.time.frame > 2` / a non-`'boot'` state, not just `__game`.
-- `player:attack` fires when the swing goes live (after its ≈0.13 s wind-up), not on the
-  button press: step ≥ 10 frames before asserting it.
-- Quality default: without `?quality`, harness runs stay on `high` only because they pass
-  `autostart` or `fixeddt`; a plain headless load (lavapipe/SwiftShader) detects `low`, and a
-  `localStorage['fish.quality']` written earlier in the same browser context wins over both.
-  Pass `?quality=` explicitly when a check depends on the preset.
-- three@0.186 R11F_G11F_B10F render target: set `texture.format = RGBFormat` plus
-  `texture.internalFormat = 'R11F_G11F_B10F'` (RGBA is an invalid combination).
+  paint between chunks of work, queue a task from inside the rAF.
 - three@0.186 program cache: values that differ per instance/species but are injected via
   `onBeforeCompile` must be uniforms — `customProgramCacheKey` is shared, so baked-in
   constants leak from one material to another.
-- three@0.186: MeshStandard/Physical with an `envMap` adds IBL *diffuse* light that ignores
-  depth absorption (pale "glove" skin underwater); tint `iblIrradiance`/`radiance` per frame.
-- Arena-wide InstancedMeshes are never frustum- or shadow-culled. Bake static props per
-  spatial cell into merged meshes; per-camera visibility/LOD/`castShadow` toggles belong in
-  `scene.onBeforeRender` (Environment chains it — chain, never replace, that handler).
-- Lazy culling creates shader-compile hitches for pieces first seen mid-play: warm up with
-  one frame that draws everything (`frustumCulled = false`, every LOD material in use).
 - Distance fog must not fully veil Snell's window (a wide bright source: in-scatter replaces
-  most out-scatter); the fog curve is shared via `FOG_TAU_GLSL` in `src/world/waterShading.js`
-  — any hand-written fog (VFX, jellyfish, whale, shafts) must use it.
-- Sub-pixel geometry (a knife edge-on) breaks into MSAA dashes; draw it as a screen-space
-  ribbon with a fixed pixel width.
-- Big-shark AI: test "target inside the turning circle" and brake or head-whip, or a chasing
-  player is orbited forever; aim the body axis but judge "lined up" from the jaws. Never
-  push the player with the bow wave ahead of the jaws (it shoves them out of every bite).
+  most out-scatter).
 - Chrome's DynamicsCompressorNode adds automatic make-up gain (~+6 dB on a −16 dB/3:1 glue);
   trim into the master chain instead of chasing individual sound levels.
-- `smoke.mjs --dist` (vite preview) doesn't serve `/src/*`; scenarios that import source
-  modules must `page.route` them (only dependency-free modules such as `src/audio/*`).
-- In `--step` scenarios: drive time with `__game.frame()` (rAF never fires), wait on game
-  state / game clock, not wall-clock sleeps (except wall-clock menu arming and CSS reveals);
-  after a `page.goto` inside a scenario, call `__game.renderer.setAnimationLoop(null)` again.
-  For pixel A/B shots, render the same frame twice with `game.time.realDt = 0`.
-- Don't rebuild `dist/` while a gate-queued `--dist` run hasn't loaded its page yet.
 - Wait for a gated background run with `timeout N tail -f log | grep -m1 '^{'` (foreground
   `sleep` is blocked). The gate hook also blocks commands that merely *name* the browser
   script (e.g. `node --check scripts/smoke.mjs`) or contain browser-launch text in a heredoc;
   edit such files with the Edit/Write tools.
-- In Playwright, `page.context().newPage()` throws for a page made by `browser.newPage()`;
-  use `page.context().browser().newPage({ viewport })`.
 - Many rendered `__game.frame()` calls inside one `page.evaluate` queue seconds of GPU work
   on lavapipe; until it drains the page's rAF stalls, so a following `page.click` times out
   on "waiting for element to be visible, enabled and stable". Stub `post.render` for
   simulation-only stepping, or drain with a 1×1 `readPixels` before clicking.
-- Simulation-only stepping (`post.render` stubbed) runs ≈2.5 s wall per 100 s of game time
-  (high, lavapipe), so balance questions can afford 8+ seeded runs per cell (seed
-  `Math.random` per run, e.g. mulberry32). Single runs vary ±30 % — never tune on one.
-- `Game.frame` re-reads `game.state` after `director.update`: a pause pressed inside a frame
-  skips that frame's simulation (dt 0, no `time.elapsed` step), so simulation modules never
-  see `'paused'`. `time.elapsed` advances after `director.update`.
-- Input ignores mouse buttons on menu screens (title / pause / death / victory) but must
-  keep them in `'intro'`: the intro's click-to-skip is the Director reading mouse `attack`.
-  Don't gate mouse input to `'playing'` only.
-- Parry spam: a bot's parried share ≈ (window + 0.5 m / lunge speed) / press period, and its
-  survival ≈ 1 / (1 − share) × idle — a cooldown-paced masher can beat that against some
-  patterns (phase-locks with the tiger pair). With whiff costs, the spam fatigue — not the
-  cooldown — sets the ceiling: under round 2's fatigue (no grace, drain 1/s) a press every
-  1.3 s kept full windows and lasted ≈1.3–1.4× idle at *any* cooldown, and at cooldown 0.6 a
-  masher reached 1.4–1.8×. Once fatigue cuts windows to ≈0.05 s, the 0.5 m parry
-  generosity (2–5 frames of lunge) dominates, so only a longer press period helps further:
-  the cooldown (masher vs tigers ≈1.3× at 0.45 s, ≈1.2× at 0.6 s). A whiff recovery growing
-  0.15 s per fatigue changed nothing (Node, 128 seeds at 0.45 s: 15–20 % parried either way): it
-  stayed under the cooldown. A long cooldown double-punishes a single panicked press: it
-  swallows the on-cue press (cooldown 1.2: a press 0.6 s before a great white's telegraph
-  ends → 0/6 parried). Even at 0.6 s a press 0.10–0.55 s before the telegraph end doomed
-  the on-cue press: the cooldown *and* the 0.15 s whiff lock bind, so waiving only the
-  cooldown moved the edge by ≈0.1 s. Round 3's fix is a retry rule (the first press after
-  a lone, unfatigued whiff skips both), not a shorter cooldown: in Node the masher and the
-  0.4 s bot stayed ≤ 1.23× with it (`core-parry-sim.mjs`, 16 seeds; `{"retry": false}`
-  variant for the A/B; ≤ 1.22× on the merged round-3 tree, seeds 1–32).
-  Never-attacking spammer history: 3–5× at cooldown 0.4 with no whiff costs.
-- Close-range bites used to land on the first attack frame with no `enemy:strike`: the bite
-  wind-up kept swimming at 老公 (cruise × 0.5 plus approach momentum), so jaws that started
-  2–4 m off already overlapped him when the volume went live, and Combat's gap/speed cue
-  needs `d > rr` (and underestimates an accelerating lunge or a head whip). Fix: SharkAI
-  forecasts its strike (`getStrikeCue()`), Combat cues at eta ≤ `STRIKE_ETA`, and the volume
-  goes live only `STRIKE_LEAD` after the cue; close wind-ups hover, then gape. Round 2 used
-  0.25 / 0.16 s: fair, but the reaction budget was 0.15–0.2 s, so a bot reacting in 0.2 s
-  (a typical human cue reaction is 0.2–0.25 s) lost the tigers 5/16 and the boss 15/16.
-  Round 3: 0.32 / 0.22 s, gape up to 0.3 s; contact then comes 0.23–0.40 s after the cue
-  (not 0.22–0.32: `eta` is a forecast, and gapes / changes of course land later), and a
-  press up to 0.2 s after the cue parries every species and kind. Never activate a bite /
-  ram volume directly in `_startAttack` again. Measuring "contact before the telegraph
-  end" from a pre-frame hook reads one frame early; take times from Combat's own
-  resolution (wrap `combat._hitLedger.add`), as `enemies-sim strike-*` do. Two follow-ups:
-  - A gape that brakes to 0.3 m/s and only goes live once it ends lets a diver swimming at
-    4–5 m/s slip through the open jaws ("ghost bite", 9 % of great-white swim-ins). Let it
-    snap early once the cue has led by `STRIKE_LEAD` with him already in the jaws.
-  - `enemy:attack` is read as "the lunge starts" by Audio (lunge rush), CameraRig (attack
-    trauma, boss dolly release) and PostFX (tunnel release), so a gaped bite emits it at
-    the snap, not at `_startAttack`.
-- Forced-kind trials: SharkAI turns a ram into a bite when the jaws are within 7 m during
-  the approach (and at the end of the wind-up when the snout is already within the ram's
-  reach). A ram placed 2–4 m off never runs as a ram (round 2's `enemies-sim strike-close`
-  with `STRIKE_KIND=ram` produced 240 bites and 0 rams), and god-off forced-ram waits get
-  killed by bites. Place rams ≥ 8 m off or start the wind-up directly
-  (`ai._startTelegraph('ram')`), as `strike-close` now does for rams.
 - First-use stalls only show on the *real* rAF loop. `--step` and `--perf` sync the GPU
   every frame, so there is never a backlog. A program's first draw (three's
   `getUniforms` → link check + reflection) waits for every queued frame, which cost 0.7–0.8 s
-  at the shark reveal on lavapipe while every stepped harness read 7–27 ms. PostFX only
-  primes programs on an idle GPU, and a GPU-bound loop never is, so it holds title, intro
-  and card frames for it. Measure on a production page (`/?quality=high`, no `fixeddt`)
-  with long tasks, rAF gaps, and time spent in `getProgramParameter` / `getUniformLocation`
-  / `getActiveUniform` (wrap the WebGL2 prototype in an init script), as
-  `scripts/render-checks.mjs` `revealWave0` / `revealCold` do.
-- `renderer.compile()` / `post.warmup()` never builds shadow-depth variants, and three still
-  frustum-culls against the shadow camera, whose box differs per preset (±42 m high, ±36 m
-  medium). The boot warm frame must draw every caster with culling off. The wreck net (the
-  only alpha-tested, double-sided caster) compiled mid-fight on medium only.
-- The shark skins are `THREE.ExternalTexture`s around raw GL textures (`SharkAssets`
-  uploadTexture), with their pixels dropped. `renderer.info.memory.textures` doesn't count
-  them (≈18 MB plus mipmaps per species on high, so texture numbers aren't comparable with
-  rounds before enemies-r6), and three can't restore them after a context loss:
-  `SharkAssetLibrary` repaints and re-uploads them on `webglcontextrestored` (and never
-  binds or deletes a lost GL texture). Anything else built on raw GL textures must do the
-  same.
-- Objects of a lost context answer nothing after the restore: `getProgramParameter` /
-  `getSyncParameter` on them return `null` ("object does not belong to this context"), so a
-  warm-up waiting on them never ends. PostFX drops every pending job on `webglcontextlost`
-  (never deleting the dead syncs) and re-runs the boot warm-up on restore. Test with
-  `WEBGL_lose_context` while a warm-up is pending (a production page with every prefetch
-  blocked, as `render-checks` `revealCold`, right after `startGame(2)`). Note a
-  `post._settling` job made *in play* stays pending until the next card by design (a
-  GPU-bound loop is never idle), so `_settling.length > 0` while playing is not "stuck".
-- CSS / WAAPI animations (combat words, wave cards, the victory and death screens, the boot
-  splash) run on the wall clock, and a lavapipe screenshot on a shared box can take seconds.
-  In `--step` DOM shots, seek them first: `root.getAnimations({subtree: true})` → `pause()`
-  → `currentTime = s × 1000`. An animation created inside a long stepping `evaluate` takes
-  its start time from the frozen document timeline and may be finished by the next frame;
-  pin it in the same evaluate. Paused opacity / transform animations live on the
-  compositor, so wait two rAFs before the screenshot. Otherwise "+1.5 s" shots show
-  finished panels and stale combat words.
-- `Game.frame` runs `env.update` (depth lighting, from `camera.position`) before
-  `cameraRig.update`, so the first frame after a *scripted* hard camera cut renders with
-  the old depth's water colour. Step one more frame before a pixel check (in play every
-  camera change blends).
-- Camera tracers that clear their sample array must also reset their "have previous" flag,
-  or the first new sample compares against stale values (fake 3 rad / 38 m "snaps").
-- Judge the victory shot (and any kill framing) from a realistic kill: a parry then a
-  riposte, or the chase bot. An instant 99999-damage kill at range never shows the corpse
-  filling the frame or coasting 35–50 m away after a kill at speed.
-- Lock-on tracking gain from 3D distance whip-pans (6–9 rad/s) whenever the target is
-  within ~4 m or overhead, where its bearing spins: after every grab release and on boss
-  passes. Use horizontal distance, cap the turn rate and hold the yaw up close.
-- Face-tanking: sharks that bolt when cut let a no-defence lock-on masher win (great white
-  8/8, tigers 6/8); escape-stab damage was not the lever (halving it: still 16/16 and 14/16
-  in Node). The fix is a counter (bite / tail answer to repeated hits near the head).
-- The knife trail is `vfx.trail.ribbons[]` (two `Ribbon`s, each with a `mesh`); there is
-  no `vfx.trail.mesh`.
-- `enemy:strike`'s `eta` is in game seconds; Audio schedules in real seconds, so under
-  slow-mo / hitstop a sound timed to eta peaks early.
-- Balance sweeps: `scripts/core-parry-sim.mjs` (the `enemies-sim` stub game, seeded with
-  mulberry32, variants patched onto the player instance) runs 32 seeds × 30 bot cells in
-  ≈4 min without the gate. Cells can still disagree with the browser (same seeds, different
-  fights: a cooldown-0.6 masher vs the tiger pair under round 2's fatigue parried 23 % in
-  Node, 40 % in the browser), so narrow in Node, accept in the browser with ≥ 16 seeds;
-  even 16-seed browser medians move ±0.1–0.15× (the same 2 s bot, where the cooldown never
-  binds, read 1.16× and 1.34× in one run). Seeding doesn't make runs repeatable: the idle
-  baseline of the same seed moves too (state carried over from earlier runs, e.g. game time),
-  so compare cells within one run and pool runs before deciding.
-- `player-parry-scenario.mjs` trials start pressing at the telegraph start: a `pre` earlier
-  than the wind-up (great white bite 0.78 s) goes in on its first frame.
-- Shark heads that read as a dolphin / beluga: an elliptical nose cap that ends flat while
-  the profile keeps widening behind it leaves a crease ring (a beak), a white snout
-  underside reads as a pale muzzle, gill slits reaching −50° wrap under the throat like
-  whale pleats, and markings sized × body length (the axillary spot) blow up on the 16 m
-  boss. Give markings absolute sizes; preview with `scripts/enemies-sharkview.mjs` (Node,
-  seconds) before spending a gated run on frozen shots.
-- A side-snap cues on its first attack frame, so `getStrikeCue()` is null for the rest of
-  it; anything framing a snap reads `ai.snapping` / `ai.snapPoint`.
-- Node sims: a shark species' first build draws on `Math.random`, so whichever seeded run
-  builds it shifts every later fight, and the camera steers the simulation too (treading
-  老公 turns with it): any camera change reshuffles the fights. Round 4's `combat-camsim`
-  passed `bossboom` alone and failed it after `whip dying` (老公 shoved against the reef
-  wall, the boom wedged at 0.45 m — the baseline does it too, ~1 seed in 48). Build every
-  species before seeding, use a fresh stub per check, and judge camera changes over 24–48
-  seeds.
-- Boss side-snap framing: 老公 sits beside the gills (≈1 m behind the head pivot, 2 m out,
-  2 m under), so the body-centre lock looks at the boss head-on and the cocked snout (the
-  reticle's head hurtbox, 2.3 m ahead of the pivot) hangs over the lens. Centring a point
-  between the pivot and 老公 doesn't help (it lies nearly straight above him, so the yaw
-  solve is ill-conditioned), nor does FOV alone; what worked: look across the head from his
-  flank and pull the boom out (dolly-in → 8 m) — 61 → 92–95 % of close cues.
-- Victory-shot occlusion: test sight lines to several spheres along the corpse, not its
-  centroid with a generous end margin — a corpse sliding down the reef-wall face behind the
-  plateau lip showed one fin over a sand ridge while the centroid line "cleared" (browser,
-  kill on the plateau near the surface). The shot is also re-checked twice a second (corpse
-  hidden / out of frame / sunk), since the pick at the cut can't foresee the slide. Stub-env
-  camsim runs miss the reef wall's crags (only its heightfield ramp exists there), so
-  cinematics' `solidAt` adds a margin in front of `cliffRadius`.
+  at the shark reveal on lavapipe while every stepped harness read 7–27 ms.
+  Measure on a production page without `manual`.
 - three@0.186 `material.alphaToCoverage`: drops the `OPAQUE` define (the fragment alpha is
   written and becomes MSAA coverage), does nothing on a single-sampled target (low preset,
   `noPost` canvas: dither + `discard` there), and makes WebGLShadowMap set `alphaTest = 0.5`
   on that mesh's shadow-depth material — a `customDepthMaterial` too — i.e. another
   depth-program variant. Keep camera-distance fades out of shadow-depth shaders (they'd be
   measured from the light's camera and cut holes in the shadow).
-- Near-camera foliage fade: a vertex taper (blades narrowed to their centre line) was tried
-  against the dithered alpha-to-coverage fade and lost — long near blades became dark
-  1–2 px hairlines across the frame. Judge such fades on stills of one frame rendered with
-  the fade uniform on / off (`env.vegetation.uniforms.uKelpNear` / `uGrassNear`); lavapipe
-  frame times swing ±15 % between runs, so don't read a cost from one cross-run comparison.
-- Published third-party license notices live in `public/THIRD_PARTY_NOTICES.txt`:
-  Vite copies this file to the root of `dist/`, and Pages publishes only `dist/`.
-  Keep the three.js version and complete upstream `node_modules/three/LICENSE` text
-  in sync when upgrading three; a repository-root notice alone is not published.
-  The title's license panel fetches it through `import.meta.env.BASE_URL`: Pages
-  builds with a repository subpath, so a hard-coded root URL would miss the file.
-- Species read: the megalodon used to be a darker, scaled-up great white (same silhouette); it now
-  differs by build (barrel trunk, tall straight-edged dorsal, broad pectorals, near-symmetric
-  tail, thick peduncle, charcoal back with a low soft belly line) while keeping the white's
-  mouth / headS / spineS / length, which combat volumes and camera framing derive from. Opt-in
-  scar fields (`scarRake`, `scarLen`, `scarWidth`, `scarMix`, `scarRelief` in species colors)
-  scale existing random draws only, so other species' skins stay identical. 100+ short pale
-  scars on a dark skin read as barcode glitches; prefer ~45 long, low-contrast ones.
-- Ambient school fish: one InstancedMesh, four species shapes sharing one vertex layout;
-  preview them in Node with `node scripts/fish-view.mjs [out.png] [--views 0,1,2,3,4] [--low]`.
-- Any shark geometry change (even 0.005 of pectoral span) reshuffles which `combat-camsim`
-  bossboom / victory seeds fail; the original tree fails ~2/96 bossboom. Judge on ≥ 64
-  pooled seeds against a baseline, never on one 8-seed run.
+- The left hand does one job at a time: `Gun.busyHand` (catch held up, knife out) pauses the reload clock and queues a reload press. Any new
+  left-hand action must join it, or the gun loads itself while the hand is elsewhere. The knife is drawn and put away below the frame.
+- `player.camera()` runs *after* `gun.update()` and resets the torch: anything that moves the torch or needs the drawn camera goes in `Gun.late()`.
+- Every material in the diver's hands needs `heldHook`/`heldMaterial`; without it the item is black at night (the torch starts in front of it).
+- World culling must use the widest field of view (`settings.fov + 7`), never the zoomed one, and pad by the slack at which `World.update` skips a rebuild:
+  aiming narrows the view, and releasing it left bare rock at both sides (`--rules` checks it).
+- A leaf-thin coral plate with near-zero translucency reads as a black hole when its underside faces the camera; give thin layers `thin` in `floraMaterial`.
+- A shadow stand-in from a coarser LOD must lie inside the fine one, or it stripes it (`self: true` in `FLORA` casts its own LOD).
+- Adding a trailing `#` comment to a one-line `a; b; c` Python statement silently drops `b; c`: it once erased the alpha of all near seagrass.
+- Staged moments: view them with `SHOTS=entry,entryfoam,climb,catch,catchmeg,reveal,megdead,drown` in `look.mjs` (`cine: [which, seconds]`). Scripts call `beginDive()`
+  without `intro` and get control at once.
+- A scripted predator state (`show`) must be able to start: the boss went from `patrol` to `stalk` first and its entrance never fired. Its trigger waits for `dir.seen`.
+- What a sequence borrows (ambient animals, gun, wave height, lamp, trophy) is given back in `Director.stop()` / `GearShow.hide()`, never at the end of the path: a skip never gets there.
+- The CC boat model has two starboard wires at neck height across the way to the ladder; `unrig()` in `BoatScene.js` drops those triangles at load.
+- Euler order: `quaternion.setFromEuler(E)` with a shared `E` keeps whatever order its last user set, and near y = 90° writing `rotation.z` afterwards can turn the
+  object on its side (the towed megalodon did, on some paths only). Use `rotation.set(x, y, z, 'XYZ')` and animate one known axis.
+- The sea surface is opaque from above, so with the eye in air nothing visible is submerged: `Game._render` sets `WATER.uSea` to -50 then. Any guessed trough height leaves a green band on hull and catch at some point of the swell.
+- That holds only while the near plane (0.06 m) is clear of the water. Within about 5 cm of the surface it cuts the sea open: `Game._lid` detects it, the frame is drawn as from air, and `Post` (`uLid`) adds water, veil and meniscus to the wet pixels. `Diver.camera` keeps a resting eye 0.1 m (`LID`) away from the surface.
+- In a storm the eye can be under water *and* above y = 0. Any path length written as `-camera.y / dir.y` then goes negative (black bar on the horizon from the god rays).
+- Reflections of the boat are closed form (`mirror` in `Surface.js`): marching a distance map gave steps and combs. Dimming an HDR sunset by blending turns it acid yellow; compress and desaturate it first.
+- GLSL `smoothstep(a, b, x)` with a > b is only safe while a > b holds for *every* input: the drops on the mask swapped edges as they dried and shuffled the screen into tiles. Step screen effects through their whole fade at 1/30 s, not only at the start and end.
+- State that a sequence sets (`busy`, `dir.show`) must be cleared in `Director.stop()`, not only in its happy end: pause → title leaves half way. `flow.mjs` covers both.
+- `flow.mjs` waits in game time (`diveT`), not wall time: on a busy machine the loop runs in slow motion and fixed waits fail.

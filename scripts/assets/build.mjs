@@ -1,0 +1,4 @@
+// node scripts/assets/build.mjs [name …]   raw sources in .assets-raw/ (see fetch.mjs) -> public/assets/*.glb
+import { build } from './pipeline.mjs'; import { MANIFEST } from './manifest.mjs';
+const names = process.argv.slice(2); const list = Object.entries(MANIFEST).filter(([k, m]) => !m.blender && (!names.length || names.includes(k)));
+for (const [k, m] of list) { const t = performance.now(); try { const src = m.ph ? `.assets-raw/polyhaven/models/${m.ph}/m.gltf` : `.assets-raw/objaverse/${m.src ?? k}/m.glb`; const r = await build(src, `public/assets/${m.dir ?? 'props'}/${k}.glb`, m); console.log(k.padEnd(14), JSON.stringify(r), ((performance.now() - t) / 1000).toFixed(1) + 's'); } catch (e) { console.log(k, 'FAILED', e.stack.split('\n').slice(0, 4).join(' | ')); process.exitCode = 1; } }
